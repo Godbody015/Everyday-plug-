@@ -221,3 +221,46 @@ if ('IntersectionObserver' in window) {
         }, 500);
     }, 2400);
 })();
+/* ===== Cookie consent ===== */
+(function () {
+  function setCookie(name, value, days) {
+    var d = new Date();
+    d.setTime(d.getTime() + days * 86400000);
+    document.cookie = name + "=" + value + ";expires=" + d.toUTCString() + ";path=/;SameSite=Lax";
+  }
+  function getCookie(name) {
+    var m = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+    return m ? m[2] : null;
+  }
+  function loadAnalytics() {
+    // Paste Google Analytics / Meta Pixel code here later.
+    // It will only run if the visitor accepted cookies.
+  }
+
+  var consent = getCookie("ep_cookie_consent");
+  if (consent === "accepted") { loadAnalytics(); return; }
+  if (consent === "declined") { return; }
+
+  var banner = document.createElement("div");
+  banner.className = "cookie-banner";
+  banner.setAttribute("role", "dialog");
+  banner.setAttribute("aria-label", "Cookie consent");
+  banner.innerHTML =
+    '<p>We use cookies to improve your experience on our site. ' +
+    'Read our <a href="privacy.html">Privacy Policy</a>.</p>' +
+    '<div class="cookie-actions">' +
+    '<button type="button" class="cookie-btn cookie-accept">Accept</button>' +
+    '<button type="button" class="cookie-btn cookie-decline">Decline</button>' +
+    '</div>';
+  document.body.appendChild(banner);
+
+  banner.querySelector(".cookie-accept").addEventListener("click", function () {
+    setCookie("ep_cookie_consent", "accepted", 365);
+    banner.remove();
+    loadAnalytics();
+  });
+  banner.querySelector(".cookie-decline").addEventListener("click", function () {
+    setCookie("ep_cookie_consent", "declined", 365);
+    banner.remove();
+  });
+})();
